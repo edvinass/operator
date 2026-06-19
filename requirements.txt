@@ -1,0 +1,7 @@
+anthropic>=0.40.0
+pyautogui>=0.9.54
+pillow>=10.0.0
+python-dotenv>=1.0.0
+# macOS backends required by pyautogui for screen/input control
+pyobjc-core>=10.0
+pyobjc-framework-Quartz>=10.0
