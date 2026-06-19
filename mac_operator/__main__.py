@@ -12,6 +12,10 @@ from dotenv import load_dotenv
 from .agent import Agent, C
 
 
+def _env_auto_approve() -> bool:
+    return os.environ.get("OPERATOR_AUTO_APPROVE", "").strip().lower() in ("1", "true", "yes")
+
+
 def build_approval_fn(auto_approve: bool):
     if auto_approve:
         return None  # no gating; agent runs unattended
@@ -53,9 +57,11 @@ def main() -> None:
         "-y",
         "--yes",
         action="store_true",
-        help="Auto-approve every action (UNATTENDED, riskier).",
+        help="Auto-approve every action (UNATTENDED, riskier). "
+        "Same as OPERATOR_AUTO_APPROVE=true in .env.",
     )
     args = parser.parse_args()
+    auto_approve = args.yes or _env_auto_approve()
 
     if not os.environ.get("ANTHROPIC_API_KEY"):
         print(f"{C.RED}ANTHROPIC_API_KEY is not set. Copy .env.example to .env first.{C.RESET}")
@@ -66,7 +72,7 @@ def main() -> None:
         print("No task given.")
         sys.exit(1)
 
-    if args.yes:
+    if auto_approve:
         print(
             f"{C.RED}Running UNATTENDED with auto-approval. "
             f"Move the mouse to a screen corner to abort.{C.RESET}"
@@ -79,7 +85,7 @@ def main() -> None:
     agent = Agent(
         model=args.model,
         max_steps=args.max_steps,
-        approval_fn=build_approval_fn(args.yes),
+        approval_fn=build_approval_fn(auto_approve),
     )
 
     try:

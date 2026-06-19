@@ -62,6 +62,7 @@ python -m mac_operator
 
 # Run unattended (auto-approves every action — riskier)
 python -m mac_operator -y "create a new note titled Groceries"
+# Or set OPERATOR_AUTO_APPROVE=true in .env to skip prompts by default
 
 # Options
 python -m mac_operator --model claude-opus-4-8 --max-steps 60 "..."
